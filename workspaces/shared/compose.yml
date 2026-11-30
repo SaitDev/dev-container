@@ -9,7 +9,14 @@ services:
     command: ["chown", "${DEV_UID:-1001}:${DEV_GID:-1001}", "/jetbrains-dist"]
     volumes:
       - jetbrains-dist:/jetbrains-dist
+    networks:
+      - dev-env
 
 volumes:
   jetbrains-dist:
     name: jetbrains-remote-dist
+
+networks:
+  dev-env:
+    name: dev-env
+    driver: bridge
