@@ -1,0 +1,15 @@
+name: dev-shared
+
+services:
+  init:
+    image: alpine:3.22
+    restart: "no"
+    user: "0:0"
+    # Match the dev user's numeric UID/GID in consuming containers.
+    command: ["chown", "${DEV_UID:-1001}:${DEV_GID:-1001}", "/jetbrains-dist"]
+    volumes:
+      - jetbrains-dist:/jetbrains-dist
+
+volumes:
+  jetbrains-dist:
+    name: jetbrains-remote-dist

@@ -1,0 +1,68 @@
+services:
+  hcps-java17:
+    build:
+      context: ../..
+      dockerfile: build/java-sshd/Dockerfile
+      args:
+        JAVA_VERSION: "17.0.21.1_2"
+    image: java17-sshd:hcps
+    container_name: hcps-java17
+#    restart: unless-stopped
+    environment:
+      SSH_USER: dev
+      DOCKER_HOST: unix:///var/run/dind/docker.sock
+    networks:
+      - dev-dind
+    ports:
+      - "3322:22"
+    volumes:
+      - maven:/home/dev/.m2
+      - gradle:/home/dev/.gradle
+      - dind-runtime:/var/run/dind
+      # would we mount .zshrc? or zsh will try to replace with a temp file while updating, not update directly
+      # - type: bind
+      #   source: ${WORKSPACE_RESOURCE:-.}/shell/zshrc
+      #   target: /home/dev/.zshrc
+      #   bind:
+      #     create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/shell/zsh_history
+        target: /home/dev/.zsh_history
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/ssh/
+        target: /home/dev/.ssh/shared/
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/aws
+        target: /home/dev/.aws
+        bind:
+          create_host_path: false
+      - "${WORKSPACE_RESOURCE:-.}/codex:/home/dev/.codex"
+      - jetbrains-dist:/home/dev/.cache/JetBrains/RemoteDev/dist
+      - "${WORKSPACE_RESOURCE:-.}/jetbrains-config:/home/dev/.config/JetBrains"
+      - "${WORKSPACE_RESOURCE:-.}/jetbrains-cache:/home/dev/.cache/JetBrains"
+      - "${WORKSPACE_RESOURCE:-.}/jetbrains-share:/home/dev/.local/share/JetBrains"
+      - type: bind
+        source: ${WORKSPACE_SOURCE:-.}
+        target: /workspace/hcps
+        bind:
+          create_host_path: true
+
+volumes:
+  maven:
+    name: "hcps-maven"
+  gradle:
+    name: "hcps-gradle"
+  dind-runtime:
+    external: true
+  jetbrains-dist:
+    external: true
+    name: jetbrains-remote-dist
+
+networks:
+  dev-dind:
+    external: true
