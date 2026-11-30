@@ -34,7 +34,9 @@ if [[ "$(id -u)" != 0 ]]; then
   privileged=(sudo)
 fi
 
-resource_folders=(shell ssh ssh/keys aws codex jetbrains-config jetbrains-cache jetbrains-share)
+# Pre-create RemoteDev before Docker mounts its nested dist volume. Otherwise
+# Docker can create RemoteDev as root, preventing dev from deploying the worker.
+resource_folders=(shell ssh ssh/keys aws codex jetbrains-config jetbrains-cache jetbrains-cache/RemoteDev jetbrains-share kiro kiro/state kiro/aws)
 for folder in "${resource_folders[@]}"; do
   path="$resource_dir/$folder"
   # Avoid recursively changing a symlinked resource directory.
@@ -57,7 +59,7 @@ fi
 "${privileged[@]}" chmod 600 -- "$history_file"
 
 # Credentials should only be accessible to their owner.
-for folder in ssh aws codex; do
+for folder in ssh aws codex kiro/state kiro/aws; do
   "${privileged[@]}" chmod -R go-rwx -- "$resource_dir/$folder"
 done
 

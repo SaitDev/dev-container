@@ -52,6 +52,43 @@ services:
         bind:
           create_host_path: true
 
+  hcps-kiro:
+    image: java17-sshd:hcps
+    container_name: hcps-kiro
+    environment:
+      SSH_USER: dev
+      KIRO_HOME: /home/dev/.kiro
+      DOCKER_HOST: unix:///var/run/dind/docker.sock
+    networks:
+      - dev-dind
+    ports:
+      - "3222:22"
+    volumes:
+      - dind-runtime:/var/run/dind
+      - maven:/home/dev/.m2
+      - gradle:/home/dev/.gradle
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/kiro/state
+        target: /home/dev/.kiro
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/kiro/aws
+        target: /home/dev/.aws
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/ssh
+        target: /home/dev/.ssh/shared
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_SOURCE:-.}
+        target: /workspace/hcps
+        bind:
+          create_host_path: true
+
 volumes:
   maven:
     name: "hcps-maven"
