@@ -10,13 +10,12 @@ services:
     volumes:
       - jetbrains-dist:/jetbrains-dist
     networks:
-      - dev-env
+      - dev_env
 
 volumes:
   jetbrains-dist:
     name: jetbrains-remote-dist
 
 networks:
-  dev-env:
-    name: dev-env
-    driver: bridge
+  dev_env:
+    external: true
