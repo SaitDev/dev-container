@@ -51,6 +51,43 @@ services:
           create_host_path: false
     networks:
       - dev-dind
+  premio-kiro:
+    image: java11-sshd:latest
+    container_name: premio-kiro
+    environment:
+      SSH_USER: dev
+      # KIRO_HOME: /home/dev/.kiro
+      DOCKER_HOST: unix:///var/run/dind/docker.sock
+    ports:
+      - "2223:22"
+    volumes:
+      - type: bind
+        source: ${WORKSPACE_SOURCE:-.}
+        target: /workspace/premio-java
+        bind:
+          create_host_path: true
+      - premio-maven:/home/dev/.m2
+      - premio-gradle:/home/dev/.gradle
+      - dind-runtime:/var/run/dind
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/openvpn
+        target: /etc/openvpn/client
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/ssh
+        target: /home/dev/.ssh/shared
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${WORKSPACE_RESOURCE:-.}/aws
+        target: /home/dev/.aws
+        bind:
+          create_host_path: false
+    networks:
+      - dev-dind
 
 volumes:
   premio-maven:
